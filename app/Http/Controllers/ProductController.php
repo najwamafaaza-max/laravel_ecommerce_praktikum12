@@ -1,13 +1,24 @@
 <?php
 
-namespace App\Http\Controllers; 
+namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Product;
 use App\Models\Category;
+use App\Models\Product;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class ProductController extends Controller
+class ProductController extends Controller implements HasMiddleware
 {
+    public static function middleware(): array
+    {
+        return [
+            // Membatasi agar HANYA Role Admin yang bisa mengeksekusi operasi penulisan data.
+            // User biasa (Role: user) masih bisa mengakses index dan show (karena tidak dimasukkan ke dalam only).
+            new Middleware('role:admin', only: ['create', 'store', 'edit', 'update', 'destroy']),
+        ];
+    }
+
     // READ: Menampilkan semua produk
     public function index()
     {
